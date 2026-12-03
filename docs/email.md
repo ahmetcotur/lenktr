@@ -12,6 +12,17 @@ SMTP kurulmadan uygulama normal çalışır. Hesap e-postaları MariaDB'deki `ma
 
 İletişim formu SMTP hazır değilken de talepleri saklar. SUPPORT_EMAIL tanımlanmadan alınan talepler `contact_messages` tablosundan görülebilir. Kullanıcıya otomatik iletişim teyidi gönderilmez; bu, formun üçüncü kişilere e-posta göndermek için kullanılmasını önler.
 
+## Resend (önerilen)
+`RESEND_API_KEY` tanımlıysa e-postalar Resend HTTPS API'si (443 portu) ile gönderilir ve SMTP ayarları yok sayılır. Giden SMTP portlarını engelleyen sunucularda da çalışır.
+
+1. resend.com'da hesap açın, **Domains → Add Domain** ile `lenk.tr` ekleyin.
+2. Resend'in gösterdiği DNS kayıtlarını (DKIM `resend._domainkey` TXT, `send` alt alanı için MX ve SPF TXT; önerilen DMARC TXT) DNS sağlayıcınıza (ör. Cloudflare, proxy kapalı) ekleyin ve **Verify** deyin.
+3. **API Keys → Create API Key** (yetki: *Sending access*, alan: `lenk.tr`).
+4. Coolify ortam değişkenleri: `RESEND_API_KEY=re_...`, `MAIL_FROM_ADDRESS=no-reply@lenk.tr`, `MAIL_FROM_NAME=LENK.TR`, `APP_URL=https://lenk.tr`, isteğe bağlı `SUPPORT_EMAIL`.
+5. Uygulamayı yeniden başlatın. Kuyrukta bekleyen (süresi geçmemiş) e-postalar 15 saniye içinde gönderilir; hatalar `mail_outbox.last_error` alanında `RESEND_<durum>_<hata>` olarak görünür.
+
+Alan adı doğrulanmadan yalnızca `onboarding@resend.dev` adresinden ve sadece Resend hesabının kendi e-posta adresine gönderim yapılabilir.
+
 ## SMTP bağlantısı
 Coolify uygulama ortam değişkenlerinde aşağıdaki alanları yalnızca çalışma zamanında tanımlayın:
 

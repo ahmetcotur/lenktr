@@ -52,7 +52,51 @@ export async function enqueueMail(
   );
   return id;
 }
+// Resend HTTPS API transport (https://resend.com/docs/api-reference/emails/send-email).
+// Uses port 443, so it works on hosts that block outbound SMTP ports.
+export function createResendTransport(
+  apiKey = process.env.RESEND_API_KEY,
+  fetchImpl = globalThis.fetch,
+) {
+  return {
+    async sendMail({ from, to, subject, html, text, replyTo, messageId }) {
+      const response = await fetchImpl("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          ...(messageId
+            ? { "Idempotency-Key": messageId.replace(/[<>]/g, "") }
+            : {}),
+        },
+        body: JSON.stringify({
+          from: from.name ? `${from.name} <${from.address}>` : from.address,
+          to: [to],
+          subject,
+          html,
+          text,
+          ...(replyTo ? { reply_to: replyTo } : {}),
+          ...(messageId ? { headers: { "Message-ID": messageId } } : {}),
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        const code = `RESEND_${response.status}${body.name ? `_${body.name}` : ""}`;
+        console.error("Resend:", code, body.message || "");
+        throw Object.assign(new Error(body.message || "Resend error"), {
+          code,
+        });
+      }
+      const body = await response.json().catch(() => ({}));
+      return { messageId: body.id, rejected: [] };
+    },
+    close() {},
+  };
+}
 export function createMailTransport() {
+  if (process.env.RESEND_API_KEY && process.env.MAIL_FROM_ADDRESS)
+    return createResendTransport();
   if (
     !process.env.SMTP_HOST ||
     !process.env.SMTP_USER ||
@@ -144,7 +188,9 @@ export async function deliverMailBatch(transport, batchSize = 10) {
 export function startMailWorker() {
   const transport = createMailTransport();
   if (!transport) {
-    console.warn("SMTP is not configured; mail remains in the delivery queue.");
+    console.warn(
+      "Mail is not configured (set RESEND_API_KEY or SMTP_*, plus MAIL_FROM_ADDRESS); mail remains in the delivery queue.",
+    );
     return () => {};
   }
   let active = false;
