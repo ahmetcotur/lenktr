@@ -15,8 +15,32 @@ const escape = (value) =>
         character
       ],
   );
+const brand = {
+  canvas: "#08090D",
+  surface: "#111419",
+  primary: "#3B82F6",
+  primaryDark: "#2563EB",
+  accent: "#A3E635",
+  text: "#172036",
+  muted: "#64748B",
+  page: "#EEF2F7",
+  font: "'Plus Jakarta Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif",
+};
 export function renderMail({ title, intro, button, url, details = "" }) {
-  const html = `<!doctype html><html lang="tr"><body style="margin:0;background:#f4f6fa;font-family:Arial,sans-serif;color:#172036"><table role="presentation" width="100%"><tr><td style="padding:32px 16px"><table role="presentation" width="100%" style="max-width:560px;margin:auto;background:white;border-radius:20px"><tr><td style="padding:32px"><a href="${siteUrl}" style="color:#2563eb;font-size:28px;font-weight:bold;text-decoration:none">lenk.tr</a><h1 style="font-size:24px;margin-top:32px">${escape(title)}</h1><p style="font-size:16px;line-height:1.7">${escape(intro)}</p>${details ? `<p style="line-height:1.7;white-space:pre-wrap">${escape(details)}</p>` : ""}${url ? `<p style="margin:28px 0"><a href="${escape(url)}" style="display:inline-block;background:#2563eb;color:white;text-decoration:none;padding:14px 24px;border-radius:10px;font-weight:bold">${escape(button)}</a></p><p style="font-size:12px;color:#64748b;word-break:break-all">Bağlantı açılmıyorsa tarayıcınıza yapıştırın:<br>${escape(url)}</p>` : ""}<p style="font-size:13px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:20px">Bu mesaj LENK.TR hesabınız veya talebiniz hakkında gönderildi. Şifrenizi e-postayla istemeyiz.</p></td></tr></table></td></tr></table></body></html>`;
+  const logoUrl = `${siteUrl}/logo-lenk.png`;
+  const year = new Date().getUTCFullYear();
+  const cta = url
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0 8px"><tr><td style="border-radius:12px;background:${brand.primaryDark};background-image:linear-gradient(135deg,${brand.primaryDark},${brand.primary})"><a href="${escape(url)}" target="_blank" style="display:inline-block;padding:15px 30px;font-family:${brand.font};font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px">${escape(button)} &rarr;</a></td></tr></table><p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:${brand.muted}">Buton çalışmıyorsa bu bağlantıyı tarayıcınıza yapıştırın:<br><a href="${escape(url)}" style="color:${brand.primaryDark};text-decoration:underline;word-break:break-all">${escape(url)}</a></p>`
+    : "";
+  const detailBlock = details
+    ? `<div style="margin:24px 0 0;padding:16px 18px;background:#F5F7FB;border-left:4px solid ${brand.primary};border-radius:8px;font-size:15px;line-height:1.7;color:${brand.text};white-space:pre-wrap">${escape(details)}</div>`
+    : "";
+  const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>${escape(title)}</title></head><body style="margin:0;padding:0;background:${brand.page};-webkit-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${escape(intro)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${brand.page}"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;font-family:${brand.font};color:${brand.text}">`
+    + `<tr><td style="background:${brand.canvas};background-image:radial-gradient(circle at 85% 0%,rgba(59,130,246,0.35),transparent 60%);border-radius:20px 20px 0 0;padding:28px 32px"><a href="${siteUrl}" target="_blank" style="text-decoration:none"><img src="${logoUrl}" width="138" height="40" alt="LENK.TR" style="display:block;border:0;height:40px;width:138px;color:#ffffff;font-size:24px;font-weight:800;font-family:${brand.font}"></a></td></tr>`
+    + `<tr><td style="height:4px;line-height:4px;font-size:0;background:${brand.primary};background-image:linear-gradient(90deg,${brand.primary},${brand.accent})">&nbsp;</td></tr>`
+    + `<tr><td style="background:#ffffff;border-radius:0 0 20px 20px;padding:36px 32px 32px"><h1 style="margin:0 0 16px;font-size:26px;line-height:1.3;font-weight:800;color:${brand.canvas}">${escape(title)}</h1><p style="margin:0;font-size:16px;line-height:1.7;color:#334155">${escape(intro)}</p>${detailBlock}${cta}<p style="margin:32px 0 0;padding-top:20px;border-top:1px solid #E2E8F0;font-size:13px;line-height:1.6;color:${brand.muted}">Bu mesaj LENK.TR hesabınız veya talebiniz hakkında gönderildi. Şifrenizi asla e-postayla istemeyiz.</p></td></tr>`
+    + `<tr><td align="center" style="padding:24px 16px 0;font-size:12px;line-height:1.7;color:${brand.muted}"><a href="${siteUrl}" target="_blank" style="color:${brand.text};font-weight:700;text-decoration:none">LENK.TR</a> &middot; Bağlantılarını tek bir yerde düzenle, paylaş ve takip et.<br>&copy; ${year} LENK.TR</td></tr>`
+    + `</table></td></tr></table></body></html>`;
   return {
     html,
     text: `${title}\n\n${intro}\n\n${details}\n\n${url ? `${button}: ${url}\n\n` : ""}LENK.TR — ${siteUrl}`,
